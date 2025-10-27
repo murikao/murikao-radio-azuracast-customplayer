@@ -4,6 +4,12 @@
 
 import config from './config'
 
+const LOCAL_STATION_ART = {
+  1: '/public/img/station_art_1.png',
+  2: '/public/img/station_art_2.png',
+}
+const GENERIC_STATION_ART = '/public/img/station_art_generic.png'
+
 export default {
   // get station data from api
   getChannels(callback) {
@@ -15,7 +21,9 @@ export default {
       .then((res) => {
         const list = this._parseChannels(res)
         if (!list.length) return callback(error, [])
-        return callback(null, res)
+        return Promise.all(list.map((station) => this._loadAlbumArt(station)))
+          .then(() => callback(null, res))
+          .catch(() => callback(null, res))
       })
       .catch((e) => {
         return callback(error + String(e.message || ''), [])
@@ -42,9 +50,6 @@ export default {
   // parse station list from api response
   _parseChannels(station) {
     let output = []
-    var randomNumber = Math.floor(Math.random() * 5)
-    let fileName = '.jpg'
-    let extension = fileName.split('/').pop()
     if (Array.isArray(station)) {
       for (let c of station) {
         c.plsfile = c.playlist_pls_url
@@ -57,10 +62,35 @@ export default {
         c.updated = c.updated | 0
         c.favorite = false
         c.active = false
-        c.imgLogo = config.apiBaseUrl + '/static/uploads/' + c.shortcode + '/' + 'album_art.' + randomNumber + extension
+        c.imgLogo = c.logo_url || c.station_logo || c.art || this._buildDefaultAlbumArt(c)
         output.push(c)
       }
     }
     return output
   },
+
+  // fetch station custom album art asset and attach to station
+  _loadAlbumArt(station) {
+    if (!station) return Promise.resolve()
+
+    station.imgLogo = station.imgLogo || this._buildDefaultAlbumArt(station)
+    return Promise.resolve()
+  },
+
+  // construct fallback logo path based on station shortcode
+  _buildDefaultAlbumArt(station) {
+    if (!station) return ''
+    if (station.default_album_art_url) return this._normalizeAssetUrl(station.default_album_art_url)
+    if (station.art) return this._normalizeAssetUrl(station.art)
+    if (station.id && LOCAL_STATION_ART[station.id]) return LOCAL_STATION_ART[station.id]
+    return GENERIC_STATION_ART
+  },
+
+  // ensure asset URL is absolute
+  _normalizeAssetUrl(assetUrl) {
+    if (!assetUrl) return ''
+    if (assetUrl.startsWith('http://') || assetUrl.startsWith('https://')) return assetUrl
+    return config.apiBaseUrl + assetUrl
+  },
+
 }

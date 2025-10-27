@@ -45,6 +45,8 @@ const app = createApp({
       favorites: [],
       errors: {},
       cache: {},
+      locale: 'en',
+      isBrazil: false,
       // timer stuff
       timeStart: 0,
       timeDisplay: '00:00:00',
@@ -141,6 +143,20 @@ const app = createApp({
       if (this.errors.support || this.errors.stream) return true
       if (this.errors.stations && !this.stations.length) return true
       return false
+    },
+
+    greetTitle() {
+      return this.isBrazil ? 'Escolha uma estação' : 'Pick a Station'
+    },
+
+    greetDescription() {
+      return this.isBrazil
+        ? 'Este é um player de streaming de música para os canais fornecidos pelo AzuraCast. Basta escolher uma estação na barra lateral à direita para começar a ouvir.'
+        : 'This is a music streaming player for the channels provided by AzuraCast. Just pick a station from the sidebar to the right to start listening.'
+    },
+
+    greetButtonLabel() {
+      return this.isBrazil ? 'Ver estações' : 'View Stations'
     },
   },
 
@@ -625,7 +641,39 @@ const app = createApp({
       window.addEventListener('resize', (e) => this.setCssHeight(root, window.innerHeight))
     },
 
-    // ...
+    // detect locale based on IP address
+    async detectLocale() {
+      const host = window.location && window.location.hostname ? window.location.hostname : ''
+      if (this._matchesBrazilNetwork(host)) {
+        this._setBrazilLocale()
+      }
+
+      if (this.isBrazil) return
+
+      try {
+        const resp = await fetch('https://ipapi.co/json/')
+        if (!resp.ok) return
+        const data = await resp.json()
+        if (data) {
+          const country = data.country_code
+          const ip = data.ip || ''
+          if (country === 'BR' || this._matchesBrazilNetwork(ip)) this._setBrazilLocale()
+        }
+      } catch (err) {
+        console.warn('Locale detection failed:', err)
+      }
+    },
+
+    _setBrazilLocale() {
+      this.locale = 'pt-BR'
+      this.isBrazil = true
+    },
+
+    _matchesBrazilNetwork(value) {
+      if (!value) return false
+      if (value === 'localhost' || value === '127.0.0.1' || value === '::1') return true
+      return /^192\.168\.31\./.test(value)
+    },
   },
 
   // on app mounted
@@ -633,6 +681,7 @@ const app = createApp({
     this.loadSortOptions()
     this.loadFavorites()
     this.loadVolume()
+    this.detectLocale()
     this.setupEvents()
     this.getChannels(true)
     this.setupCanvas()

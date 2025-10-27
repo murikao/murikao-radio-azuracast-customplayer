@@ -1,45 +1,39 @@
-[site]: https://github.com/PeWe79/
+[site]: https://github.com/murikao/
 [mit]: https://www.opensource.org/licenses/mit-license.php
-[repo]: https://github.com/PeWe79/AzuraCast-Player/
-[demo]: https://azuracast-player.vercel.app
-[azuracast]: https://demo.azuracast.com/
+[repo]: https://github.com/murikao/radio-azuracast-customplayer
+[demo]: https://souljazz.mpia.com.br
+[azuracast]: https://souljazz.mpia.com.br
 [audioapi]: https://developer.mozilla.org/en-US/docs/Web/API/AudioContext
 [vue]: https://github.com/vuejs/vue
 [node]: https://nodejs.org/
 
-## Fully Modified SomaFM Music Player as AzuraCast Player
-This is a fully modified version of SomaFM Music Player from [rainner/soma-fm-player](https://github.com/rainner/soma-fm-player) as AzuraCast Radio Player.
+## Soul & Jazz Custom Player for AzuraCast
+Custom AzuraCast web player built for the Soul & Jazz stations hosted at [souljazz.mpia.com.br][azuracast].
 
-This Web project will be grab all radio station from AzuraCast streaming server via API interface.
+This project pulls all public stations exposed by the target AzuraCast instance and provides a lightweight Vue.js UI to browse, favorite, and listen to each stream.
 
 ## Demo Screenshots
-![AzuraCast-Player](https://github.com/PeWe79/AzuraCast-Player/blob/main/thumb.png)
+![AzuraCast-Player](./thumb.png)
 
-![AzuraCast-Player](https://github.com/PeWe79/AzuraCast-Player/blob/main/thumb2.png)
+![AzuraCast-Player](./thumb2.png)
 
-This is a Vue.js web application for streaming radio stations from [demo.azuracast.com][azuracast]. This app uses the public AzuraCast JSON channels API endpoint to pull in a list of stations and makes it easy to switch between stations. This app also used Three.js and the [HTML5 Web Audio Context API][audioapi] to sample audio data and create a visualizer effect for the selected station.
-
-### Demo Site
-##### [Check it out][demo]
+This Vue.js application reads the AzuraCast stations list and now playing endpoints, providing local fallback cover art (`public/img/station_art_*.png`) when branded artwork is unavailable. The audio visualizer uses Three.js and the [HTML5 Web Audio Context API][audioapi].
 
 ## Install
 Clone this repository :
 ```
-git clone https://github.com/PeWe79/AzuraCast-Player.git
+git clone https://github.com/murikao/radio-azuracast-customplayer.git
 ```
 
-#### Edit Your AzuraCast Server.
-Edit the configuration AzuraCast server. Open the [config.js](https://github.com/PeWe79/AzuraCast-Player/blob/main/src/js/config.js) file and edit the line below :
+### Configure your AzuraCast server
+Edit `src/js/config.js` and set the API base URL:
 
 ```javascript
 apiBaseUrl: 'https://your-azuracast-server.com'
 
 ```
 
-#### Image Branding
-Make sure youre image brand in your Azuracast server is **.jpg** extension to work with this configuration project!.
-
-#### Project setup
+### Project setup
 ```
 npm install
 ```
@@ -57,16 +51,13 @@ npm run init
 npm run build
 ```
 
-## Supported Cover Artworks
-* iTunes
-
 ## TODO
 - [ ] Option get Cover Artworks from Deezer or/and from Spotify.
 - [ ] Make song request form and work with AzuraCast server.
 - [x] Get Station image branding
 
 ### Author
-[PeWe79][site]
+[Murikao][site]
 
 ### License
 Licensed under [MIT][mit].

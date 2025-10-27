@@ -1,3 +1,3 @@
 export default {
-  apiBaseUrl: 'https://s1.cloudmu.id',
+  apiBaseUrl: 'https://souljazz.mpia.com.br',
 }

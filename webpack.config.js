@@ -2,15 +2,18 @@
  * Webpack client-side config file
  */
 const path = require('path')
+const dotenv = require('dotenv')
 const webpack = require('webpack')
 const CssMinimizerPlugin = require('css-minimizer-webpack-plugin')
 const MiniCssExtractPlugin = require('mini-css-extract-plugin')
 const TerserPlugin = require('terser-webpack-plugin')
+
+dotenv.config()
 const isProd = process.env.NODE_ENV === 'production'
 
 // dev server and globals styles
 const serverHost = '0.0.0.0'
-const serverPort = 8080
+const serverPort = 8085
 const basePath = path.join(__dirname, '/')
 const appEntry = './src/app.js'
 const bundleDir = './public/bundles/'
@@ -58,6 +61,9 @@ module.exports = {
   },
 
   plugins: [
+    new webpack.DefinePlugin({
+      'process.env.AZURACAST_API_KEY': JSON.stringify(process.env.AZURACAST_API_KEY || ''),
+    }),
     new MiniCssExtractPlugin({
       filename: path.join(bundleDir, '[name].min.css'),
     }),
@@ -105,11 +111,14 @@ module.exports = {
   devServer: {
     host: serverHost,
     port: serverPort,
+    static: {
+      directory: basePath,
+      watch: true,
+    },
     compress: true,
     hot: true,
     liveReload: true,
     open: true,
-    compress: false,
   },
 
   performance: {
@@ -121,16 +130,6 @@ module.exports = {
 
 if (isProd) {
   module.exports.plugins = (module.exports.plugins || []).concat([
-    new webpack.DefinePlugin({
-      'process.env': {
-        NODE_ENV: '"production"',
-      },
-    }),
-    new webpack.optimize.TerserPlugin({
-      compress: {
-        warnings: false,
-      },
-    }),
     new webpack.LoaderOptionsPlugin({
       minimize: true,
     }),

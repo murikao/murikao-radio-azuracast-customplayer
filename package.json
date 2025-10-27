@@ -6,7 +6,7 @@
 		"dev": "webpack --mode=development --progress",
 		"build": "webpack --mode=production --progress",
 		"sass-min": "sass ./src/scss:./public/css --style compressed",
-		"init": "live-server --open=.",
+		"init": "webpack serve --mode=development --progress",
 		"format": "prettier --write './**/**/*.{js,vue}' '!./public/**/*'"
 	},
 	"repository": {
@@ -27,6 +27,7 @@
 		"clean-css": "^5.3.3",
 		"css-loader": "^7.1.2",
 		"css-minimizer-webpack-plugin": "^7.0.2",
+		"dotenv": "^16.4.5",
 		"mini-css-extract-plugin": "^2.9.2",
 		"postcss-loader": "^8.1.1",
 		"prettier": "^3.6.2",
